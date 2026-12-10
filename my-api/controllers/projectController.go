@@ -3,6 +3,7 @@ package controllers
 import (
 	"my-api/models"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -45,4 +46,22 @@ func GetUserProjectsHandler(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, projects)
+}
+
+func GetProjectUsersHandler(c *gin.Context) {
+
+	idProject := c.Param("id")
+
+	id, err := strconv.Atoi(idProject)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id"})
+		return
+	}
+	users, err := models.GetProjectUsers(id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, users)
 }

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Задачи проекта</title>
+    <link rel="stylesheet" href="/static/Task/task.css">
+</head>
+<body>
+    <div class="container">
+        <div class="window">
+            <div class="window-header topbar">
+                <div>
+                    <a class="back-link" href="/static/Projects/projects.html">← К проектам</a>
+                    <span id="projectTitle">Задачи проекта</span>
+                </div>
+                <div>
+                    <span id="userName" style="margin-right: 12px;">...</span>
+                    <button id="logoutBtn" type="button">Выйти</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="layout">
+            <div class="window sidebar">
+                <div class="window-header">Новая задача</div>
+                <div class="window-body">
+                    <form id="createTaskForm">
+                        <label for="nameTask">Название задачи:</label>
+                        <input type="text" id="nameTask" required>
+
+                        <label for="descTask">Описание:</label>
+                        <textarea id="descTask" rows="3"></textarea>
+
+                        <label for="taskUser">Исполнитель:</label>
+                        <select id="taskUser" required></select>
+
+                        <label for="taskState">Статус:</label>
+                        <select id="taskState">
+                            <option value="1">В работе</option>
+                            <option value="2">Выполнено</option>
+                        </select>
+
+                        <button type="submit" class="btn-submit">Добавить</button>
+                        <div id="taskError" class="error"></div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="window main-col">
+                <div class="window-header">Доска задач</div>
+                <div class="window-body">
+                    <div class="kanban-board">
+                        <div class="kanban-col" data-state="1">
+                            <div class="kanban-col-title">В работе</div>
+                            <div class="kanban-list" id="col-1"></div>
+                        </div>
+                        <div class="kanban-col" data-state="2">
+                            <div class="kanban-col-title">Выполнено</div>
+                            <div class="kanban-list" id="col-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="confirmModal" class="modal-overlay" style="display: none;">
+    <div class="window modal-box">
+        <div class="window-header">Подтверждение</div>
+        <div class="window-body">
+            <div id="confirmText">Вы уверены?</div>
+            <div class="modal-actions">
+                <button type="button" id="confirmYes">Да</button>
+                <button type="button" id="confirmNo">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+    <script src="/static/Task/task.js"></script>
+</body>
+</html>

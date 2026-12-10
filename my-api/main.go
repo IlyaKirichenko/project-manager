@@ -30,8 +30,12 @@ func main() {
 		protected.GET("/me", controllers.MeHandler)
 		protected.POST("/project", controllers.CreateProjectHandler)
 		protected.GET("/project", controllers.GetUserProjectsHandler)
+		protected.GET("/project/:id/users", controllers.GetProjectUsersHandler)
+		protected.GET("/project/:id/tasks", controllers.GetProjectTaskHandler)
 		protected.POST("/tasks", controllers.CreateTaskHandler)
 		protected.GET("/tasks/:id", controllers.GetTaskByIDHandler)
+		protected.PATCH("/tasks/:id", controllers.UpdateTaskStateHandler)
+		protected.DELETE("/tasks/:id", controllers.DeleteTaskHandler)
 	}
 
 	router.Run(":8000")

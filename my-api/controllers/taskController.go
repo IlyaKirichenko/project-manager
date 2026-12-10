@@ -54,3 +54,67 @@ func GetTaskByIDHandler(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, task)
 }
+
+func GetProjectTaskHandler(c *gin.Context) {
+
+	idProject := c.Param("id")
+
+	id, err := strconv.Atoi(idProject)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id"})
+		return
+	}
+	stateID := c.Query("state")
+
+	tasks, err := models.GetTaskByProjectID(id, stateID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, tasks)
+}
+
+func UpdateTaskStateHandler(c *gin.Context) {
+
+	idTask := c.Param("id")
+
+	id, err := strconv.Atoi(idTask)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id"})
+		return
+	}
+
+	var task models.Task
+
+	if err := c.ShouldBindJSON(&task); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if task.Id_state == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Не указан статус"})
+		return
+	}
+	if err := models.UpdateTaskState(id, task.Id_state); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Статус обновлен"})
+}
+
+func DeleteTaskHandler(c *gin.Context) {
+	idTask := c.Param("id")
+
+	id, err := strconv.Atoi(idTask)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id"})
+		return
+	}
+
+	if err := models.DeleteTask(id); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Задача удалена"})
+}

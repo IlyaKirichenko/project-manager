@@ -72,3 +72,28 @@ func GetProjectsByUserID(userID int) ([]Project, error) {
 	}
 	return projects, nil
 }
+
+func GetProjectUsers(projectID int) ([]User, error) {
+
+	users := []User{}
+
+	rows, err := db.Query("SELECT u.id_user, u.user_name, u.email FROM user u JOIN users_in_project uip ON u.id_user = uip.id_users WHERE uip.id_project = ?", projectID)
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	for rows.Next() {
+		var u User
+		if err := rows.Scan(&u.Id_user, &u.User_name, &u.Email); err != nil {
+			return nil, err
+		}
+		users = append(users, u)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return users, nil
+}
