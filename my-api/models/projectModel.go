@@ -1,6 +1,9 @@
 package models
 
-import "database/sql"
+import (
+	"database/sql"
+	"errors"
+)
 
 type Project struct {
 	Id_project   int    `json:"id_project"`
@@ -96,4 +99,27 @@ func GetProjectUsers(projectID int) ([]User, error) {
 	}
 
 	return users, nil
+}
+
+func AddUserToProject(projectID int, email string) error {
+	var userID int
+	err := db.QueryRow("SELECT id_user FROM user WHERE email = ?", email).Scan(&userID)
+	if err == sql.ErrNoRows {
+		return errors.New("пользователь с таким email не найден")
+	}
+	if err != nil {
+		return err
+	}
+
+	var exists int
+	err = db.QueryRow("SELECT COUNT(*) FROM users_in_project WHERE id_project = ? AND id_users = ?", projectID, userID).Scan(&exists)
+	if err != nil {
+		return err
+	}
+	if exists > 0 {
+		return errors.New("пользователь уже добавлен в проект")
+	}
+
+	_, err = db.Exec("INSERT INTO users_in_project (id_project, id_users) VALUES (?, ?)", projectID, userID)
+	return err
 }

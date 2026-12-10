@@ -176,6 +176,48 @@ function askConfirm(text) {
     });
 }
 
+const addUserForm = document.getElementById("addUserForm");
+addUserForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const email = document.getElementById("userEmail").value;
+    const userError = document.getElementById("userError");
+
+    const response = await fetch(`/project/${projectId}/users`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email })
+    });
+
+    if (response.ok) {
+        userError.textContent = "";
+        addUserForm.reset();
+        loadProjectUsers();
+    } else {
+        const data = await response.json();
+        userError.textContent = data.error;
+    }
+});
+
+async function loadProjectTitle() {
+    const response = await fetch("/project");
+
+    if (!response.ok) {
+        return;
+    }
+
+    const projects = await response.json();
+
+    for (const p of projects) {
+        if (p.id_project === Number(projectId)) {
+            document.getElementById("projectTitle").textContent = p.name_project;
+            document.title = p.name_project;
+            break;
+        }
+    }
+}
+
+loadProjectTitle() 
 loadUser();
 loadProjectUsers();
 loadTask();

@@ -65,3 +65,25 @@ func GetProjectUsersHandler(c *gin.Context) {
 
 	c.JSON(http.StatusOK, users)
 }
+
+func AddProjectUserHandler(c *gin.Context) {
+	projectID, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id проекта"})
+		return
+	}
+
+	var user models.User
+	c.ShouldBindJSON(&user)
+	if user.Email == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Укажите email"})
+		return
+	}
+
+	if err := models.AddUserToProject(projectID, user.Email); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Участник добавлен"})
+}

@@ -31,6 +31,7 @@ func main() {
 		protected.POST("/project", controllers.CreateProjectHandler)
 		protected.GET("/project", controllers.GetUserProjectsHandler)
 		protected.GET("/project/:id/users", controllers.GetProjectUsersHandler)
+		protected.POST("/project/:id/users", controllers.AddProjectUserHandler)
 		protected.GET("/project/:id/tasks", controllers.GetProjectTaskHandler)
 		protected.POST("/tasks", controllers.CreateTaskHandler)
 		protected.GET("/tasks/:id", controllers.GetTaskByIDHandler)

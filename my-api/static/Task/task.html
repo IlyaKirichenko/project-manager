@@ -21,28 +21,43 @@
         </div>
 
         <div class="layout">
-            <div class="window sidebar">
-                <div class="window-header">Новая задача</div>
-                <div class="window-body">
-                    <form id="createTaskForm">
-                        <label for="nameTask">Название задачи:</label>
-                        <input type="text" id="nameTask" required>
+            <div class="sidebar">
+                <div class="window">
+                    <div class="window-header">Новая задача</div>
+                    <div class="window-body">
+                        <form id="createTaskForm">
+                            <label for="nameTask">Название задачи:</label>
+                            <input type="text" id="nameTask" required>
 
-                        <label for="descTask">Описание:</label>
-                        <textarea id="descTask" rows="3"></textarea>
+                            <label for="descTask">Описание:</label>
+                            <textarea id="descTask" rows="3"></textarea>
 
-                        <label for="taskUser">Исполнитель:</label>
-                        <select id="taskUser" required></select>
+                            <label for="taskUser">Исполнитель:</label>
+                            <select id="taskUser" required></select>
 
-                        <label for="taskState">Статус:</label>
-                        <select id="taskState">
-                            <option value="1">В работе</option>
-                            <option value="2">Выполнено</option>
-                        </select>
+                            <label for="taskState">Статус:</label>
+                            <select id="taskState">
+                                <option value="1">В работе</option>
+                                <option value="2">Выполнено</option>
+                            </select>
 
-                        <button type="submit" class="btn-submit">Добавить</button>
-                        <div id="taskError" class="error"></div>
-                    </form>
+                            <button type="submit" class="btn-submit">Добавить</button>
+                            <div id="taskError" class="error"></div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="window">
+                    <div class="window-header">Участники</div>
+                    <div class="window-body">
+                        <form id="addUserForm">
+                            <label for="userEmail">Email пользователя:</label>
+                            <input type="email" id="userEmail" required>
+
+                            <button type="submit" class="btn-submit">Добавить</button>
+                            <div id="userError" class="error"></div>
+                        </form>
+                    </div>
                 </div>
             </div>
 
