@@ -1,6 +1,9 @@
 package models
 
-import "database/sql"
+import (
+	"database/sql"
+	"errors"
+)
 
 type Task struct {
 	Id_task     int    `json:"id_task"`
@@ -13,7 +16,21 @@ type Task struct {
 	User_name   string `json:"user_name"`
 }
 
-func CreateTask(idProject, idUser, idState int, nameTask, description string) (Task, error) {
+func CreateTask(requesterID, idProject, idUser, idState int, nameTask, description string) (Task, error) {
+
+	var ownerID int
+
+	err := db.QueryRow("SELECT id_owner FROM project WHERE id_project = ?", idProject).Scan(&ownerID)
+	if err == sql.ErrNoRows {
+		return Task{}, errors.New("Проект не найден")
+	}
+	if err != nil {
+		return Task{}, err
+	}
+	if ownerID != requesterID && idUser != requesterID {
+		return Task{}, errors.New("Исполнитель может создавать задачи только для себя")
+	}
+
 	insertDb, err := db.Exec("INSERT INTO tasks (id_project, id_user, name_task, id_state, description) VALUES (?, ?, ?, ?, ?)", idProject, idUser, nameTask, idState, description)
 	if err != nil {
 		return Task{}, err

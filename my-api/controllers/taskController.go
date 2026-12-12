@@ -25,7 +25,9 @@ func CreateTaskHandler(c *gin.Context) {
 		return
 	}
 
-	createNewTask, err := models.CreateTask(newTask.IdProject, newTask.IdUser, newTask.IdState, newTask.NameTask, newTask.Description)
+	userID := c.MustGet("userID").(int)
+
+	createNewTask, err := models.CreateTask(userID, newTask.IdProject, newTask.IdUser, newTask.IdState, newTask.NameTask, newTask.Description)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

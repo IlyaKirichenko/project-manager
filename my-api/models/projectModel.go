@@ -156,3 +156,35 @@ func DeleteProject(projectID, userID int) error {
 
 	return tx.Commit()
 }
+
+func RemoveUserFromProject(projectID, targetUserID, requesterID int) error {
+	var ownerID int
+	err := db.QueryRow("SELECT id_owner FROM project WHERE id_project = ?", projectID).Scan(&ownerID)
+	if err == sql.ErrNoRows {
+		return errors.New("Проект не найден")
+	}
+	if err != nil {
+		return err
+	}
+	if ownerID != requesterID {
+		return errors.New("Удалять участников может только владелец проекта")
+	}
+	if targetUserID == ownerID {
+		return errors.New("Нельзя удалить владельца проекта")
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	if _, err := tx.Exec("UPDATE tasks SET id_user = ? WHERE id_project = ? AND id_user = ?", ownerID, projectID, targetUserID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec("DELETE FROM users_in_project WHERE id_project = ? AND id_users = ?", projectID, targetUserID); err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}

@@ -34,6 +34,7 @@ func main() {
 		protected.POST("/project/:id/users", controllers.AddProjectUserHandler)
 		protected.GET("/project/:id/tasks", controllers.GetProjectTaskHandler)
 		protected.DELETE("/project/:id", controllers.DeleteProjectHandler)
+		protected.DELETE("/project/:id/users/:userId", controllers.RemoveProjectUserHandler)
 		protected.POST("/tasks", controllers.CreateTaskHandler)
 		protected.GET("/tasks/:id", controllers.GetTaskByIDHandler)
 		protected.PATCH("/tasks/:id", controllers.UpdateTaskStateHandler)

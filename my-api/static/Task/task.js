@@ -1,6 +1,7 @@
 const params = new URLSearchParams(window.location.search);
 const projectId = params.get("id");
 let ownerId = null;
+let currentUserId = null;
 
 if (!projectId) {
     window.location.href = "/static/Projects/projects.html";
@@ -15,6 +16,7 @@ async function loadUser() {
     }
 
     const user = await response.json();
+    currentUserId = user.id_user;
     document.getElementById("userName").textContent = user.user_name;
 }
 
@@ -33,24 +35,57 @@ async function loadProjectUsers() {
     }
 
     const users = await response.json();
+    const isOwner = currentUserId === ownerId;
     const select = document.getElementById("taskUser");
+    const label = document.querySelector('label[for="taskUser"]');
     const list = document.getElementById("projectUsersList");
+
+    select.style.display = isOwner ? "" : "none";
+    label.style.display = isOwner ? "" : "none";
+
     select.innerHTML = "";
     list.innerHTML = "";
 
     for (const u of users) {
-        const option = document.createElement("option");
-        option.value = u.id_user;
-        option.textContent = u.user_name;
-        select.append(option);
+       if (currentUserId === ownerId || u.id_user === currentUserId) {
+            const option = document.createElement("option");
+            option.value = u.id_user;
+            option.textContent = u.user_name;
+            select.append(option);
+        }
 
         const role = u.id_user === ownerId ? " (Владелец)" : "";
+        const canRemove = isOwner && u.id_user !== ownerId;
+
         const item = document.createElement("div");
         item.className = "user-item";
         item.innerHTML = `
-            <div><strong>${u.user_name}${role}</strong></div>
-            <div class="user-item-email">${u.email}</div>
+            <div>
+                <div><strong>${u.user_name}${role}</strong></div>
+                <div class="user-item-email">${u.email}</div>
+            </div>
+            ${canRemove ? '<button type="button" class="delete-btn">×</button>' : ''}
         `;
+
+        if (canRemove) {
+            const delBtn = item.querySelector(".delete-btn");
+            delBtn.addEventListener("click", async function () {
+                if (!await askConfirm(`Удалить участника "${u.user_name}"?`)) return;
+
+                const res = await fetch(`/project/${projectId}/users/${u.id_user}`, {
+                    method: "DELETE"
+                });
+
+                if (res.ok) {
+                    loadProjectUsers();
+                    loadTask();
+                } else {
+                    const data = await res.json();
+                    await askConfirm(data.error);
+                }
+            });
+        }
+
         list.append(item);
     }
 }
@@ -235,7 +270,7 @@ async function loadProjectTitle() {
 
 async function init(){
     await loadProjectTitle();
-    loadUser();
+    await loadUser();
     loadProjectUsers();
     loadTask();
 }
