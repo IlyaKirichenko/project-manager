@@ -55,6 +55,27 @@ func CreateTask(requesterID, idProject, idUser, idState int, nameTask, descripti
 	return newTask, nil
 }
 
+func UpdateTask(taskID, requesterID, idUser int, nameTask, description string) error {
+	var currentAssigneeID, ownerID int
+	err := db.QueryRow(
+		"SELECT t.id_user, p.id_owner FROM tasks t JOIN project p ON t.id_project = p.id_project WHERE t.id_task = ?", taskID).Scan(&currentAssigneeID, &ownerID)
+	if err == sql.ErrNoRows {
+		return errors.New("Задача не найдена")
+	}
+	if err != nil {
+		return err
+	}
+	if ownerID != requesterID && currentAssigneeID != requesterID {
+		return errors.New("Редактировать задачу может только владелец проекта или её исполнитель")
+	}
+	if ownerID != requesterID {
+		idUser = currentAssigneeID
+	}
+
+	_, err = db.Exec("UPDATE tasks SET name_task = ?, description = ?, id_user = ? WHERE id_task = ?", nameTask, description, idUser, taskID)
+	return err
+}
+
 func GetTasks() ([]Task, error) {
 	tasks := []Task{}
 
@@ -127,12 +148,39 @@ func GetTaskByProjectID(projectID int, stateID string) ([]Task, error) {
 	return tasks, nil
 }
 
-func UpdateTaskState(taskID, stateID int) error {
-	_, err := db.Exec("UPDATE tasks SET id_state = ? WHERE id_task = ?", stateID, taskID)
+func UpdateTaskState(taskID, requesterID, stateID int) error {
+	var assigneeID, ownerID int
+	err := db.QueryRow(
+		"SELECT t.id_user, p.id_owner FROM tasks t JOIN project p ON t.id_project = p.id_project WHERE t.id_task = ?", taskID).Scan(&assigneeID, &ownerID)
+	if err == sql.ErrNoRows {
+		return errors.New("Задача не найдена")
+	}
+	if err != nil {
+		return err
+	}
+	if ownerID != requesterID && assigneeID != requesterID {
+		return errors.New("Менять статус задачи может только владелец проекта или её исполнитель")
+	}
+	_, err = db.Exec("UPDATE tasks SET id_state = ? WHERE id_task = ?", stateID, taskID)
 	return err
 }
 
-func DeleteTask(taskID int) error {
-	_, err := db.Exec("DELETE FROM tasks WHERE id_task = ?", taskID)
+func DeleteTask(taskID, requesterID int) error {
+	var assigneeID, ownerID int
+	err := db.QueryRow(
+		"SELECT t.id_user, p.id_owner FROM tasks t JOIN project p ON t.id_project = p.id_project WHERE t.id_task = ?",
+		taskID,
+	).Scan(&assigneeID, &ownerID)
+	if err == sql.ErrNoRows {
+		return errors.New("Задача не найдена")
+	}
+	if err != nil {
+		return err
+	}
+	if ownerID != requesterID && assigneeID != requesterID {
+		return errors.New("Удалить задачу может только владелец проекта или её исполнитель")
+	}
+
+	_, err = db.Exec("DELETE FROM tasks WHERE id_task = ?", taskID)
 	return err
 }

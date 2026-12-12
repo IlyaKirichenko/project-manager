@@ -80,7 +80,9 @@ func AddProjectUserHandler(c *gin.Context) {
 		return
 	}
 
-	if err := models.AddUserToProject(projectID, user.Email); err != nil {
+	requesterID := c.MustGet("userID").(int)
+
+	if err := models.AddUserToProject(projectID, requesterID, user.Email); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

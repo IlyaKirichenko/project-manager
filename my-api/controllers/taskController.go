@@ -36,6 +36,38 @@ func CreateTaskHandler(c *gin.Context) {
 	c.JSON(http.StatusCreated, createNewTask)
 }
 
+func UpdateTaskHandler(c *gin.Context) {
+	taskID, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id"})
+		return
+	}
+
+	var task models.Task
+	if err := c.ShouldBindJSON(&task); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if task.Name_task == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Укажите название задачи"})
+		return
+	}
+	if task.Id_user == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Укажите исполнителя"})
+		return
+	}
+
+	userID := c.MustGet("userID").(int)
+
+	if err := models.UpdateTask(taskID, userID, task.Id_user, task.Name_task, task.Description); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Задача обновлена"})
+}
+
 func GetTaskByIDHandler(c *gin.Context) {
 
 	idTask := c.Param("id")
@@ -98,7 +130,10 @@ func UpdateTaskStateHandler(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Не указан статус"})
 		return
 	}
-	if err := models.UpdateTaskState(id, task.Id_state); err != nil {
+
+	userID := c.MustGet("userID").(int)
+
+	if err := models.UpdateTaskState(id, userID, task.Id_state); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -114,7 +149,9 @@ func DeleteTaskHandler(c *gin.Context) {
 		return
 	}
 
-	if err := models.DeleteTask(id); err != nil {
+	userID := c.MustGet("userID").(int)
+
+	if err := models.DeleteTask(id, userID); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

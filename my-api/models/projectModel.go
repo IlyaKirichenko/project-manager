@@ -102,9 +102,21 @@ func GetProjectUsers(projectID int) ([]User, error) {
 	return users, nil
 }
 
-func AddUserToProject(projectID int, email string) error {
+func AddUserToProject(projectID, requesterID int, email string) error {
+	var ownerID int
+	err := db.QueryRow("SELECT id_owner FROM project WHERE id_project = ?", projectID).Scan(&ownerID)
+	if err == sql.ErrNoRows {
+		return errors.New("Проект не найден")
+	}
+	if err != nil {
+		return err
+	}
+	if ownerID != requesterID {
+		return errors.New("Добавлять участников может только владелец проекта")
+	}
+
 	var userID int
-	err := db.QueryRow("SELECT id_user FROM user WHERE email = ?", email).Scan(&userID)
+	err = db.QueryRow("SELECT id_user FROM user WHERE email = ?", email).Scan(&userID)
 	if err == sql.ErrNoRows {
 		return errors.New("Пользователь с таким email не найден")
 	}

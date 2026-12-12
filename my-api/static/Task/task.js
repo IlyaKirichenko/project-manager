@@ -2,6 +2,8 @@ const params = new URLSearchParams(window.location.search);
 const projectId = params.get("id");
 let ownerId = null;
 let currentUserId = null;
+let projectUsers = [];
+let editingTaskId = null;
 
 if (!projectId) {
     window.location.href = "/static/Projects/projects.html";
@@ -35,6 +37,7 @@ async function loadProjectUsers() {
     }
 
     const users = await response.json();
+    projectUsers = users;
     const isOwner = currentUserId === ownerId;
     const select = document.getElementById("taskUser");
     const label = document.querySelector('label[for="taskUser"]');
@@ -42,6 +45,8 @@ async function loadProjectUsers() {
 
     select.style.display = isOwner ? "" : "none";
     label.style.display = isOwner ? "" : "none";
+
+    document.getElementById("addUserForm").style.display = isOwner ? "" : "none";
 
     select.innerHTML = "";
     list.innerHTML = "";
@@ -107,35 +112,49 @@ async function loadTask() {
     col2.innerHTML = "";
 
     for (const t of tasks) {
+        const canManage = currentUserId === ownerId || t.id_user === currentUserId;
         const card = document.createElement("div");
         card.className = "task-item";
-        card.draggable = true;
+        card.draggable = canManage;
 
-        card.addEventListener("dragstart", function (event) {
-            event.dataTransfer.setData("text/plain", t.id_task);
-        });
+        if (canManage) {
+            card.addEventListener("dragstart", function (event) {
+                event.dataTransfer.setData("text/plain", t.id_task);
+            });
+        }
 
         card.innerHTML = `
             <div class="task-header">
                 <span class="task-title">${t.name_task}</span>
-                <button type="button" class="delete-btn">×</button>
+                ${canManage ? `
+                <div class="task-actions">
+                    <button type="button" class="edit-btn">✎</button>
+                    <button type="button" class="delete-btn">×</button>
+                </div>` : ''}
             </div>
             <div class="task-description">${t.description}</div>
             <div class="task-meta">
-            <span>Исполнитель: ${t.user_name}</span>
-            <span>${t.date}</span>
+                <span>Исполнитель: ${t.user_name}</span>
+                <span>${t.date}</span>
             </div>
         `;
 
-        const delBtn = card.querySelector(".delete-btn");
+        if (canManage) {
+            card.querySelector(".edit-btn").addEventListener("click", function () {
+                openEditModal(t);
+            });
 
-        delBtn.addEventListener("click", async function () {
-        if (!await askConfirm(`Удалить задачу "${t.name_task}"?`)) return;
-        const response = await fetch(`/tasks/${t.id_task}`, { method: "DELETE" });
-        if (response.ok) {
-            loadTask();
+            card.querySelector(".delete-btn").addEventListener("click", async function () {
+                if (!await askConfirm(`Удалить задачу "${t.name_task}"?`)) return;
+                const response = await fetch(`/tasks/${t.id_task}`, { method: "DELETE" });
+                if (response.ok) {
+                    loadTask();
+                } else {
+                    const data = await response.json();
+                    await askConfirm(data.error);
+                }
+            });
         }
-    });
 
         const targetCol = document.getElementById(`col-${t.id_state}`);
         if (targetCol) {
@@ -155,6 +174,7 @@ for (const col of cols) {
         event.preventDefault();
 
         const taskId = event.dataTransfer.getData("text/plain");
+        if (!taskId) return;
         const newState = col.dataset.state;
 
         const response = await fetch(`/tasks/${taskId}`, {
@@ -165,6 +185,10 @@ for (const col of cols) {
 
         if (response.ok) {
             loadTask();
+        }
+        else {
+            const data = await response.json();
+            await askConfirm(data.error);
         }
     });
 }
@@ -268,10 +292,67 @@ async function loadProjectTitle() {
     }
 }
 
+function openEditModal(task) {
+    editingTaskId = task.id_task;
+    const isOwner = currentUserId === ownerId;
+
+    document.getElementById("editTaskName").value = task.name_task;
+    document.getElementById("editTaskDesc").value = task.description;
+    document.getElementById("editTaskError").textContent = "";
+
+    const select = document.getElementById("editTaskUser");
+    const label = document.querySelector('label[for="editTaskUser"]');
+    select.innerHTML = "";
+
+    for (const u of projectUsers) {
+        const option = document.createElement("option");
+        option.value = u.id_user;
+        option.textContent = u.user_name;
+        select.append(option);
+    }
+
+    select.value = task.id_user;
+    select.style.display = isOwner ? "" : "none";
+    label.style.display = isOwner ? "" : "none";
+
+    document.getElementById("editTaskModal").style.display = "flex";
+}
+
+document.getElementById("editCancel").addEventListener("click", function () {
+    document.getElementById("editTaskModal").style.display = "none";
+});
+
+document.getElementById("editTaskForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const nameTask = document.getElementById("editTaskName").value;
+    const descTask = document.getElementById("editTaskDesc").value;
+    const taskUser = document.getElementById("editTaskUser").value;
+    const editError = document.getElementById("editTaskError");
+
+    const response = await fetch(`/tasks/${editingTaskId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name_task: nameTask,
+            description: descTask,
+            id_user: Number(taskUser)
+        })
+    });
+
+    if (response.ok) {
+        document.getElementById("editTaskModal").style.display = "none";
+        loadTask();
+    } else {
+        const data = await response.json();
+        editError.textContent = data.error;
+    }
+});
+
 async function init(){
     await loadProjectTitle();
     await loadUser();
-    loadProjectUsers();
+    await loadProjectUsers();
     loadTask();
 }
 init();
