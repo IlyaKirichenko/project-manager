@@ -10,6 +10,7 @@ type Task struct {
 	Id_state    int    `json:"id_state"`
 	Date        string `json:"date"`
 	Description string `json:"description"`
+	User_name   string `json:"user_name"`
 }
 
 func CreateTask(idProject, idUser, idState int, nameTask, description string) (Task, error) {
@@ -82,12 +83,12 @@ func GetTaskByProjectID(projectID int, stateID string) ([]Task, error) {
 	var err error
 
 	if stateID != "" {
-		rows, err = db.Query("SELECT id_task, id_project, id_user, name_task, id_state, date, description FROM tasks WHERE id_project = ? AND id_state = ?", projectID, stateID)
+		rows, err = db.Query("SELECT t.id_task, t.id_project, t.id_user, t.name_task, t.id_state, t.date, t.description, u.user_name FROM tasks t LEFT JOIN user u ON t.id_user = u.id_user WHERE t.id_project = ? AND t.id_state = ?", projectID, stateID)
 		if err != nil {
 			return nil, err
 		}
 	} else {
-		rows, err = db.Query("SELECT id_task, id_project, id_user, name_task, id_state, date, description FROM tasks WHERE id_project = ?", projectID)
+		rows, err = db.Query("SELECT t.id_task, t.id_project, t.id_user, t.name_task, t.id_state, t.date, t.description, u.user_name FROM tasks t LEFT JOIN user u ON t.id_user = u.id_user WHERE t.id_project = ?", projectID)
 		if err != nil {
 			return nil, err
 		}
@@ -97,7 +98,7 @@ func GetTaskByProjectID(projectID int, stateID string) ([]Task, error) {
 
 	for rows.Next() {
 		var t Task
-		if err := rows.Scan(&t.Id_task, &t.Id_project, &t.Id_user, &t.Name_task, &t.Id_state, &t.Date, &t.Description); err != nil {
+		if err := rows.Scan(&t.Id_task, &t.Id_project, &t.Id_user, &t.Name_task, &t.Id_state, &t.Date, &t.Description, &t.User_name); err != nil {
 			return nil, err
 		}
 

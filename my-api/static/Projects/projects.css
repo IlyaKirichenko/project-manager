@@ -160,3 +160,10 @@ button:active {
     gap: 8px;
     margin-top: 16px;
 }
+
+.project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}

@@ -1,5 +1,6 @@
 const params = new URLSearchParams(window.location.search);
 const projectId = params.get("id");
+let ownerId = null;
 
 if (!projectId) {
     window.location.href = "/static/Projects/projects.html";
@@ -33,13 +34,24 @@ async function loadProjectUsers() {
 
     const users = await response.json();
     const select = document.getElementById("taskUser");
+    const list = document.getElementById("projectUsersList");
     select.innerHTML = "";
+    list.innerHTML = "";
 
     for (const u of users) {
         const option = document.createElement("option");
         option.value = u.id_user;
         option.textContent = u.user_name;
         select.append(option);
+
+        const role = u.id_user === ownerId ? " (Владелец)" : "";
+        const item = document.createElement("div");
+        item.className = "user-item";
+        item.innerHTML = `
+            <div><strong>${u.user_name}${role}</strong></div>
+            <div class="user-item-email">${u.email}</div>
+        `;
+        list.append(item);
     }
 }
 
@@ -74,7 +86,10 @@ async function loadTask() {
                 <button type="button" class="delete-btn">×</button>
             </div>
             <div class="task-description">${t.description}</div>
-            <div class="task-meta">${t.date}</div>
+            <div class="task-meta">
+            <span>Исполнитель: ${t.user_name}</span>
+            <span>${t.date}</span>
+            </div>
         `;
 
         const delBtn = card.querySelector(".delete-btn");
@@ -210,14 +225,18 @@ async function loadProjectTitle() {
 
     for (const p of projects) {
         if (p.id_project === Number(projectId)) {
-            document.getElementById("projectTitle").textContent = p.name_project;
+            ownerId = p.id_owner;
+            document.getElementById("projectTitle").textContent = `${p.name_project} (Владелец: ${p.owner_name})`;
             document.title = p.name_project;
             break;
         }
     }
 }
 
-loadProjectTitle() 
-loadUser();
-loadProjectUsers();
-loadTask();
+async function init(){
+    await loadProjectTitle();
+    loadUser();
+    loadProjectUsers();
+    loadTask();
+}
+init();

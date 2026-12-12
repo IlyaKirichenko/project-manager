@@ -87,3 +87,20 @@ func AddProjectUserHandler(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Участник добавлен"})
 }
+
+func DeleteProjectHandler(c *gin.Context) {
+	projectID, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id проекта"})
+		return
+	}
+
+	userID := c.MustGet("userID").(int)
+
+	if err := models.DeleteProject(projectID, userID); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Проект удалён"})
+}

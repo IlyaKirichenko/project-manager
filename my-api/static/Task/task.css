@@ -32,6 +32,26 @@ body {
     border-radius: 4px 4px 0 0;
 }
 
+.users-list {
+    margin-top: 12px;
+    border-top: 1px solid #c5beb0;
+    padding-top: 8px;
+}
+
+.user-item {
+    padding: 4px 0;
+    border-bottom: 1px solid #e0d9cb;
+}
+
+.user-item:last-child {
+    border-bottom: none;
+}
+
+.user-item-email {
+    color: #555555;
+    font-size: 12px;
+}
+
 .topbar {
     display: flex;
     justify-content: space-between;

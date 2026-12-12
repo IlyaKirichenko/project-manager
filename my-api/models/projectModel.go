@@ -8,6 +8,7 @@ import (
 type Project struct {
 	Id_project   int    `json:"id_project"`
 	Id_owner     int    `json:"id_owner"`
+	Owner_name   string `json:"owner_name"`
 	Name_project string `json:"name_project"`
 	Description  string `json:"description_project"`
 	Deadline     string `json:"deadline"`
@@ -53,7 +54,7 @@ func CreateProject(IdOwner int, nameProject, description, deadline string) (Proj
 func GetProjectsByUserID(userID int) ([]Project, error) {
 	projects := []Project{}
 
-	rows, err := db.Query("SELECT p.id_project, p.id_owner, p.name_project, p.description_project, p.deadline FROM project p JOIN users_in_project uip ON p.id_project = uip.id_project WHERE uip.id_users = ?", userID)
+	rows, err := db.Query("SELECT p.id_project, p.id_owner, u.user_name, p.name_project, p.description_project, p.deadline FROM project p JOIN users_in_project uip ON p.id_project = uip.id_project LEFT JOIN user u ON p.id_owner = u.id_user WHERE uip.id_users = ?", userID)
 	if err == sql.ErrNoRows {
 		return nil, err
 	}
@@ -65,7 +66,7 @@ func GetProjectsByUserID(userID int) ([]Project, error) {
 
 	for rows.Next() {
 		var p Project
-		if err := rows.Scan(&p.Id_project, &p.Id_owner, &p.Name_project, &p.Description, &p.Deadline); err != nil {
+		if err := rows.Scan(&p.Id_project, &p.Id_owner, &p.Owner_name, &p.Name_project, &p.Description, &p.Deadline); err != nil {
 			return nil, err
 		}
 		projects = append(projects, p)
@@ -105,7 +106,7 @@ func AddUserToProject(projectID int, email string) error {
 	var userID int
 	err := db.QueryRow("SELECT id_user FROM user WHERE email = ?", email).Scan(&userID)
 	if err == sql.ErrNoRows {
-		return errors.New("пользователь с таким email не найден")
+		return errors.New("Пользователь с таким email не найден")
 	}
 	if err != nil {
 		return err
@@ -117,9 +118,41 @@ func AddUserToProject(projectID int, email string) error {
 		return err
 	}
 	if exists > 0 {
-		return errors.New("пользователь уже добавлен в проект")
+		return errors.New("Пользователь уже добавлен в проект")
 	}
 
 	_, err = db.Exec("INSERT INTO users_in_project (id_project, id_users) VALUES (?, ?)", projectID, userID)
 	return err
+}
+
+func DeleteProject(projectID, userID int) error {
+	var ownerID int
+	err := db.QueryRow("SELECT id_owner FROM project WHERE id_project = ?", projectID).Scan(&ownerID)
+	if err == sql.ErrNoRows {
+		return errors.New("Проект не найден")
+	}
+	if err != nil {
+		return err
+	}
+	if ownerID != userID {
+		return errors.New("Удалить проект может только его владелец")
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	if _, err := tx.Exec("DELETE FROM tasks WHERE id_project = ?", projectID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec("DELETE FROM users_in_project WHERE id_project = ?", projectID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec("DELETE FROM project WHERE id_project = ?", projectID); err != nil {
+		return err
+	}
+
+	return tx.Commit()
 }

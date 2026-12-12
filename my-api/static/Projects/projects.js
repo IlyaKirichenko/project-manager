@@ -14,16 +14,37 @@ async function loadProjects() {
         list.textContent = "Проектов нет";
         return;
     }
-    for (const p of projects){
+    for (const p of projects) {
         const card = document.createElement("div");
         card.className = "project-item";
 
         card.innerHTML = `
-        <div class="project-title">${p.name_project}</div>
-        <div>${p.description_project}</div>
-        <div class="project-meta">Срок: ${p.deadline}</div>
-        <a class="project-link" href="/static/Task/task.html?id=${p.id_project}"> Открыть задачи </a>
+            <div class="project-header">
+                <span class="project-title">${p.name_project}</span>
+                <button type="button" class="delete-btn">×</button>
+            </div>
+            <div>${p.description_project}</div>
+            <div class="project-meta">Владелец: ${p.owner_name}</div>
+            <div class="project-meta">Срок: ${p.deadline}</div>
+            <a class="project-link" href="/static/Task/task.html?id=${p.id_project}">Открыть задачи</a>
         `;
+
+        const delBtn = card.querySelector(".delete-btn");
+        delBtn.addEventListener("click", async function () {
+            if (!await askConfirm(`Удалить проект "${p.name_project}"?`)) return;
+
+            const response = await fetch(`/project/${p.id_project}`, {
+                method: "DELETE"
+            });
+
+            if (response.ok) {
+                loadProjects();
+            } else {
+                const data = await response.json();
+                await askConfirm(data.error);
+            }
+        });
+
         list.append(card);
     }
 }
