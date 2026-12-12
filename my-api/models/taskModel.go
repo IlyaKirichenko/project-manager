@@ -73,3 +73,48 @@ func GetTaskByID(id int) (Task, error) {
 
 	return t, nil
 }
+
+func GetTaskByProjectID(projectID int, stateID string) ([]Task, error) {
+
+	tasks := []Task{}
+
+	var rows *sql.Rows
+	var err error
+
+	if stateID != "" {
+		rows, err = db.Query("SELECT id_task, id_project, id_user, name_task, id_state, date, description FROM tasks WHERE id_project = ? AND id_state = ?", projectID, stateID)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		rows, err = db.Query("SELECT id_task, id_project, id_user, name_task, id_state, date, description FROM tasks WHERE id_project = ?", projectID)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	defer rows.Close()
+
+	for rows.Next() {
+		var t Task
+		if err := rows.Scan(&t.Id_task, &t.Id_project, &t.Id_user, &t.Name_task, &t.Id_state, &t.Date, &t.Description); err != nil {
+			return nil, err
+		}
+
+		tasks = append(tasks, t)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return tasks, nil
+}
+
+func UpdateTaskState(taskID, stateID int) error {
+	_, err := db.Exec("UPDATE tasks SET id_state = ? WHERE id_task = ?", stateID, taskID)
+	return err
+}
+
+func DeleteTask(taskID int) error {
+	_, err := db.Exec("DELETE FROM tasks WHERE id_task = ?", taskID)
+	return err
+}
