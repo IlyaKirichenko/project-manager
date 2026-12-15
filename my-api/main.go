@@ -28,13 +28,18 @@ func main() {
 	{
 		protected.POST("/logout", controllers.LogoutHandler)
 		protected.GET("/me", controllers.MeHandler)
+		protected.PUT("/me", controllers.UpdateProfileHandler)
+		protected.PUT("/me/password", controllers.ChangePasswordHandler)
+
 		protected.POST("/project", controllers.CreateProjectHandler)
+		protected.PUT("/project/:id", controllers.UpdateProjectHandler)
 		protected.GET("/project", controllers.GetUserProjectsHandler)
 		protected.GET("/project/:id/users", controllers.GetProjectUsersHandler)
 		protected.POST("/project/:id/users", controllers.AddProjectUserHandler)
 		protected.GET("/project/:id/tasks", controllers.GetProjectTaskHandler)
 		protected.DELETE("/project/:id", controllers.DeleteProjectHandler)
 		protected.DELETE("/project/:id/users/:userId", controllers.RemoveProjectUserHandler)
+
 		protected.POST("/tasks", controllers.CreateTaskHandler)
 		protected.GET("/tasks/:id", controllers.GetTaskByIDHandler)
 		protected.PUT("/tasks/:id", controllers.UpdateTaskHandler)

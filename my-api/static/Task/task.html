@@ -14,7 +14,7 @@
                     <span id="projectTitle">Задачи проекта</span>
                 </div>
                 <div>
-                    <span id="userName" style="margin-right: 12px;">...</span>
+                    <a id="userName" class="back-link" href="/static/Profile/profile.html">...</a>
                     <button id="logoutBtn" type="button">Выйти</button>
                 </div>
             </div>
@@ -64,7 +64,29 @@
 
             <div class="window main-col">
                 <div class="window-header">Доска задач</div>
-                <div class="window-body">
+                    <div class="window-body">
+                    <div id="projectSummary" class="summary-bar" style="display: none;">
+                        <span>Всего: <strong id="sumTotal">0</strong></span>
+                        <span>В работе: <strong id="sumWork">0</strong></span>
+                        <span>Выполнено: <strong id="sumDone">0</strong></span>
+                        <span>Последняя: <strong id="sumLast">нет</strong></span>
+                    </div>
+
+                    <div class="filter-bar">
+                        <select id="filterState">
+                            <option value="">Все статусы</option>
+                            <option value="1">В работе</option>
+                            <option value="2">Выполнено</option>
+                        </select>
+
+                        <select id="filterUser">
+                            <option value="">Все исполнители</option>
+                        </select>
+
+                        <input type="date" id="filterDate">
+
+                        <button type="button" id="resetFiltersBtn">Сбросить</button>
+                    </div>
                     <div class="kanban-board">
                         <div class="kanban-col" data-state="1">
                             <div class="kanban-col-title">В работе</div>

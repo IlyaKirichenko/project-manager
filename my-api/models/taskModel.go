@@ -31,7 +31,7 @@ func CreateTask(requesterID, idProject, idUser, idState int, nameTask, descripti
 		return Task{}, errors.New("Исполнитель может создавать задачи только для себя")
 	}
 
-	insertDb, err := db.Exec("INSERT INTO tasks (id_project, id_user, name_task, id_state, description) VALUES (?, ?, ?, ?, ?)", idProject, idUser, nameTask, idState, description)
+	insertDb, err := db.Exec("INSERT INTO tasks (id_project, id_user, name_task, id_state, date, description) VALUES (?, ?, ?, ?, datetime('now', '+5 hours'), ?)", idProject, idUser, nameTask, idState, description)
 	if err != nil {
 		return Task{}, err
 	}
@@ -113,23 +113,28 @@ func GetTaskByID(id int) (Task, error) {
 	return t, nil
 }
 
-func GetTaskByProjectID(projectID int, stateID string) ([]Task, error) {
-
+func GetTaskByProjectID(projectID int, stateID, userID, date string) ([]Task, error) {
 	tasks := []Task{}
 
-	var rows *sql.Rows
-	var err error
+	query := "SELECT t.id_task, t.id_project, t.id_user, t.name_task, t.id_state, t.date, t.description, u.user_name FROM tasks t LEFT JOIN user u ON t.id_user = u.id_user WHERE t.id_project = ?"
+	args := []any{projectID}
 
 	if stateID != "" {
-		rows, err = db.Query("SELECT t.id_task, t.id_project, t.id_user, t.name_task, t.id_state, t.date, t.description, u.user_name FROM tasks t LEFT JOIN user u ON t.id_user = u.id_user WHERE t.id_project = ? AND t.id_state = ?", projectID, stateID)
-		if err != nil {
-			return nil, err
-		}
-	} else {
-		rows, err = db.Query("SELECT t.id_task, t.id_project, t.id_user, t.name_task, t.id_state, t.date, t.description, u.user_name FROM tasks t LEFT JOIN user u ON t.id_user = u.id_user WHERE t.id_project = ?", projectID)
-		if err != nil {
-			return nil, err
-		}
+		query += " AND t.id_state = ?"
+		args = append(args, stateID)
+	}
+	if userID != "" {
+		query += " AND t.id_user = ?"
+		args = append(args, userID)
+	}
+	if date != "" {
+		query += " AND t.date LIKE ?"
+		args = append(args, date+"%")
+	}
+
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return nil, err
 	}
 
 	defer rows.Close()
@@ -139,7 +144,6 @@ func GetTaskByProjectID(projectID int, stateID string) ([]Task, error) {
 		if err := rows.Scan(&t.Id_task, &t.Id_project, &t.Id_user, &t.Name_task, &t.Id_state, &t.Date, &t.Description, &t.User_name); err != nil {
 			return nil, err
 		}
-
 		tasks = append(tasks, t)
 	}
 	if err := rows.Err(); err != nil {

@@ -1,4 +1,5 @@
 let currentUserId = null;
+let editingProjectId = null;
 async function loadProjects() {
     const response = await fetch("/project");
 
@@ -23,7 +24,11 @@ async function loadProjects() {
         card.innerHTML = `
             <div class="project-header">
                 <span class="project-title">${p.name_project}</span>
-                ${isOwner ? '<button type="button" class="delete-btn">×</button>' : ''}
+                ${isOwner ? `
+                <div class="project-actions">
+                    <button type="button" class="edit-btn">✎</button>
+                    <button type="button" class="delete-btn">×</button>
+                </div>` : ''}
             </div>
             <div>${p.description_project}</div>
             <div class="project-meta">Владелец: ${p.owner_name}</div>
@@ -32,6 +37,10 @@ async function loadProjects() {
         `;
 
         if (isOwner) {
+            card.querySelector(".edit-btn").addEventListener("click", function () {
+                openEditProjectModal(p);
+            });
+
             const delBtn = card.querySelector(".delete-btn");
             delBtn.addEventListener("click", async function () {
                 if (!await askConfirm(`Удалить проект "${p.name_project}"?`)) return;
@@ -131,6 +140,47 @@ function askConfirm(text) {
         noBtn.addEventListener("click", onNo);
     });
 }
+
+function openEditProjectModal(project) {
+    editingProjectId = project.id_project;
+    document.getElementById("editProjectName").value = project.name_project;
+    document.getElementById("editProjectDesc").value = project.description_project;
+    document.getElementById("editProjectDeadline").value = project.deadline;
+    document.getElementById("editProjectError").textContent = "";
+    document.getElementById("editProjectModal").style.display = "flex";
+}
+
+document.getElementById("editProjectCancel").addEventListener("click", function () {
+    document.getElementById("editProjectModal").style.display = "none";
+});
+
+document.getElementById("editProjectForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const nameProject = document.getElementById("editProjectName").value;
+    const descProject = document.getElementById("editProjectDesc").value;
+    const deadline = document.getElementById("editProjectDeadline").value;
+    const editError = document.getElementById("editProjectError");
+
+    const response = await fetch(`/project/${editingProjectId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name_project: nameProject,
+            description_project: descProject,
+            deadline: deadline
+        })
+    });
+
+    if (response.ok) {
+        document.getElementById("editProjectModal").style.display = "none";
+        loadProjects();
+    } else {
+        const data = await response.json();
+        editError.textContent = data.error;
+    }
+});
+
 async function init() {
      await loadUser();
      loadProjects();

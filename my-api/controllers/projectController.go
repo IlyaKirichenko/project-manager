@@ -34,6 +34,38 @@ func CreateProjectHandler(c *gin.Context) {
 	c.JSON(http.StatusCreated, createNewProject)
 }
 
+func UpdateProjectHandler(c *gin.Context) {
+	projectID, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id проекта"})
+		return
+	}
+
+	var project models.Project
+	if err := c.ShouldBindJSON(&project); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if project.Name_project == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Укажите название проекта"})
+		return
+	}
+	if project.Deadline == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Укажите срок сдачи"})
+		return
+	}
+
+	requesterID := c.MustGet("userID").(int)
+
+	if err := models.UpdateProject(projectID, requesterID, project.Name_project, project.Description, project.Deadline); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Проект обновлён"})
+}
+
 func GetUserProjectsHandler(c *gin.Context) {
 	userID, ok := c.MustGet("userID").(int)
 	if !ok {

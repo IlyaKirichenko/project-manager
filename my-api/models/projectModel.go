@@ -51,6 +51,26 @@ func CreateProject(IdOwner int, nameProject, description, deadline string) (Proj
 	return newProject, nil
 }
 
+func UpdateProject(projectID, requesterID int, nameProject, description, deadline string) error {
+	var ownerID int
+	err := db.QueryRow("SELECT id_owner FROM project WHERE id_project = ?", projectID).Scan(&ownerID)
+	if err == sql.ErrNoRows {
+		return errors.New("Проект не найден")
+	}
+	if err != nil {
+		return err
+	}
+	if ownerID != requesterID {
+		return errors.New("Редактировать проект может только его владелец")
+	}
+
+	_, err = db.Exec(
+		"UPDATE project SET name_project = ?, description_project = ?, deadline = ? WHERE id_project = ?",
+		nameProject, description, deadline, projectID,
+	)
+	return err
+}
+
 func GetProjectsByUserID(userID int) ([]Project, error) {
 	projects := []Project{}
 

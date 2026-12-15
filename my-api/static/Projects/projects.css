@@ -167,3 +167,18 @@ button:active {
     align-items: center;
     margin-bottom: 4px;
 }
+
+.project-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.back-link {
+    color: #fff3b0;
+    text-decoration: none;
+    margin-right: 12px;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}

@@ -90,7 +90,6 @@ func GetTaskByIDHandler(c *gin.Context) {
 }
 
 func GetProjectTaskHandler(c *gin.Context) {
-
 	idProject := c.Param("id")
 
 	id, err := strconv.Atoi(idProject)
@@ -98,9 +97,12 @@ func GetProjectTaskHandler(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id"})
 		return
 	}
-	stateID := c.Query("state")
 
-	tasks, err := models.GetTaskByProjectID(id, stateID)
+	stateID := c.Query("state")
+	userID := c.Query("user")
+	date := c.Query("date")
+
+	tasks, err := models.GetTaskByProjectID(id, stateID, userID, date)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

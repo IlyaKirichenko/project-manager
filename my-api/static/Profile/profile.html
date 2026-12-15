@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Личный кабинет</title>
+    <link rel="stylesheet" href="/static/Profile/profile.css">
+</head>
+<body>
+    <div class="container">
+        <div class="window">
+            <div class="window-header topbar">
+                <div>
+                    <a class="back-link" href="/static/Projects/projects.html">← К проектам</a>
+                    <span>Личный кабинет</span>
+                </div>
+                <div>
+                    <span id="userName" style="margin-right: 12px;">...</span>
+                    <button id="logoutBtn" type="button">Выйти</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="window">
+            <div class="window-header">Данные пользователя</div>
+            <div class="window-body">
+                <div class="role-info">Роль: <strong id="userRole">Пользователь</strong></div>
+                <form id="profileForm">
+                    <label for="profileName">Имя пользователя:</label>
+                    <input type="text" id="profileName" required>
+
+                    <label for="profileEmail">Email:</label>
+                    <input type="email" id="profileEmail" required>
+
+                    <div class="form-actions">
+                        <button type="submit">Сохранить</button>
+                        <button type="button" id="openPasswordModalBtn">Сменить пароль</button>
+                    </div>
+                    <div id="profileMsg" class="msg"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="passwordModal" class="modal-overlay" style="display: none;">
+        <div class="window modal-box">
+            <div class="window-header">Смена пароля</div>
+            <div class="window-body">
+                <form id="passwordForm">
+                    <label for="oldPassword">Текущий пароль:</label>
+                    <input type="password" id="oldPassword" required>
+
+                    <label for="newPassword">Новый пароль:</label>
+                    <input type="password" id="newPassword" required>
+
+                    <label for="confirmPassword">Повторите новый пароль:</label>
+                    <input type="password" id="confirmPassword" required>
+
+                    <div id="passwordMsg" class="msg"></div>
+                    <div class="modal-actions">
+                        <button type="submit">Изменить</button>
+                        <button type="button" id="passwordCancel">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay" style="display: none;">
+        <div class="window modal-box">
+            <div class="window-header">Подтверждение</div>
+            <div class="window-body">
+                <div id="confirmText">Вы уверены?</div>
+                <div class="modal-actions">
+                    <button type="button" id="confirmYes">Да</button>
+                    <button type="button" id="confirmNo">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="messageModal" class="modal-overlay" style="display: none;">
+        <div class="window modal-box">
+            <div class="window-header">Уведомление</div>
+            <div class="window-body">
+                <div id="messageText"></div>
+                <div class="modal-actions">
+                    <button type="button" id="messageOk">Ок</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/Profile/profile.js"></script>
+</body>
+</html>

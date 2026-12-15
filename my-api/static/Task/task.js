@@ -51,7 +51,15 @@ async function loadProjectUsers() {
     select.innerHTML = "";
     list.innerHTML = "";
 
+    const filterUser = document.getElementById("filterUser");
+    const selectedFilterUser = filterUser.value;
+    filterUser.innerHTML = '<option value="">Все исполнители</option>';
+
     for (const u of users) {
+        const filterOpt = document.createElement("option");
+        filterOpt.value = u.id_user;
+        filterOpt.textContent = u.user_name;
+        filterUser.append(filterOpt);
        if (currentUserId === ownerId || u.id_user === currentUserId) {
             const option = document.createElement("option");
             option.value = u.id_user;
@@ -93,10 +101,21 @@ async function loadProjectUsers() {
 
         list.append(item);
     }
+    filterUser.value = selectedFilterUser;
 }
 
 async function loadTask() {
-    const response = await fetch(`/project/${projectId}/tasks`);
+    const state = document.getElementById("filterState").value;
+    const user = document.getElementById("filterUser").value;
+    const date = document.getElementById("filterDate").value;
+
+    const query = new URLSearchParams();
+    if (state) query.set("state", state);
+    if (user) query.set("user", user);
+    if (date) query.set("date", date);
+
+    const qs = query.toString();
+    const response = await fetch(`/project/${projectId}/tasks${qs ? `?${qs}` : ""}`);
 
     if (!response.ok) {
         window.location.href = "/";
@@ -104,6 +123,17 @@ async function loadTask() {
     }
 
     const tasks = await response.json();
+
+    if (currentUserId === ownerId) {
+        if (!qs) {
+            renderSummary(tasks);
+        } else {
+            const allRes = await fetch(`/project/${projectId}/tasks`);
+            if (allRes.ok) {
+                renderSummary(await allRes.json());
+            }
+        }
+    }
 
     const col1 = document.getElementById("col-1");
     const col2 = document.getElementById("col-2");
@@ -347,6 +377,43 @@ document.getElementById("editTaskForm").addEventListener("submit", async functio
         const data = await response.json();
         editError.textContent = data.error;
     }
+});
+
+function renderSummary(tasks) {
+    const box = document.getElementById("projectSummary");
+    if (currentUserId !== ownerId) {
+        box.style.display = "none";
+        return;
+    }
+    box.style.display = "flex";
+
+    let inWork = 0;
+    let done = 0;
+    let lastTask = null;
+
+    for (const t of tasks) {
+        if (t.id_state === 1) inWork++;
+        if (t.id_state === 2) done++;
+        if (!lastTask || t.id_task > lastTask.id_task) {
+            lastTask = t;
+        }
+    }
+
+    document.getElementById("sumTotal").textContent = tasks.length;
+    document.getElementById("sumWork").textContent = inWork;
+    document.getElementById("sumDone").textContent = done;
+    document.getElementById("sumLast").textContent = lastTask ? `${lastTask.name_task} (${lastTask.date})` : "нет";
+}
+
+document.getElementById("filterState").addEventListener("change", loadTask);
+document.getElementById("filterUser").addEventListener("change", loadTask);
+document.getElementById("filterDate").addEventListener("change", loadTask);
+
+document.getElementById("resetFiltersBtn").addEventListener("click", function () {
+    document.getElementById("filterState").value = "";
+    document.getElementById("filterUser").value = "";
+    document.getElementById("filterDate").value = "";
+    loadTask();
 });
 
 async function init(){

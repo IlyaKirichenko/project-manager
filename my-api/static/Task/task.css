@@ -230,3 +230,28 @@ button:active {
     display: flex;
     gap: 4px;
 }
+
+.summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    background-color: #efeadf;
+    border: 1px solid #b5afa3;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+}
+
+.filter-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.filter-bar select,
+.filter-bar input {
+    width: auto;
+    flex: 1;
+    margin: 0;
+}

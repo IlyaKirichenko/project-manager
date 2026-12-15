@@ -4,6 +4,8 @@ import (
 	"database/sql"
 
 	"golang.org/x/crypto/bcrypt"
+
+	"errors"
 )
 
 type User struct {
@@ -79,4 +81,40 @@ func GetUserByID(id int) (User, error) {
 
 func CheckPassword(user User, password string) error {
 	return bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
+}
+
+func UpdateUserProfile(userID int, userName, email string) error {
+	var exists int
+	err := db.QueryRow("SELECT COUNT(*) FROM user WHERE email = ? AND id_user != ?", email, userID).Scan(&exists)
+	if err != nil {
+		return err
+	}
+	if exists > 0 {
+		return errors.New("Пользователь с таким email уже существует")
+	}
+
+	_, err = db.Exec("UPDATE user SET user_name = ?, email = ? WHERE id_user = ?", userName, email, userID)
+	return err
+}
+
+func UpdateUserPassword(userID int, oldPassword, newPassword string) error {
+	user, err := GetUserByID(userID)
+	if err == sql.ErrNoRows {
+		return errors.New("Пользователь не найден")
+	}
+	if err != nil {
+		return err
+	}
+
+	if err := CheckPassword(user, oldPassword); err != nil {
+		return errors.New("Неверный текущий пароль")
+	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+
+	_, err = db.Exec("UPDATE user SET password = ? WHERE id_user = ?", string(hash), userID)
+	return err
 }
