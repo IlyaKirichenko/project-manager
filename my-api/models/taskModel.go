@@ -16,7 +16,7 @@ type Task struct {
 	User_name   string `json:"user_name"`
 }
 
-func CreateTask(requesterID, idProject, idUser, idState int, nameTask, description string) (Task, error) {
+func CreateTask(requesterID int, isAdmin bool, idProject, idUser, idState int, nameTask, description string) (Task, error) {
 
 	var ownerID int
 
@@ -27,7 +27,7 @@ func CreateTask(requesterID, idProject, idUser, idState int, nameTask, descripti
 	if err != nil {
 		return Task{}, err
 	}
-	if ownerID != requesterID && idUser != requesterID {
+	if ownerID != requesterID && idUser != requesterID && !isAdmin {
 		return Task{}, errors.New("Исполнитель может создавать задачи только для себя")
 	}
 
@@ -55,7 +55,7 @@ func CreateTask(requesterID, idProject, idUser, idState int, nameTask, descripti
 	return newTask, nil
 }
 
-func UpdateTask(taskID, requesterID, idUser int, nameTask, description string) error {
+func UpdateTask(taskID, requesterID int, isAdmin bool, idUser int, nameTask, description string) error {
 	var currentAssigneeID, ownerID int
 	err := db.QueryRow(
 		"SELECT t.id_user, p.id_owner FROM tasks t JOIN project p ON t.id_project = p.id_project WHERE t.id_task = ?", taskID).Scan(&currentAssigneeID, &ownerID)
@@ -65,10 +65,10 @@ func UpdateTask(taskID, requesterID, idUser int, nameTask, description string) e
 	if err != nil {
 		return err
 	}
-	if ownerID != requesterID && currentAssigneeID != requesterID {
+	if ownerID != requesterID && currentAssigneeID != requesterID && !isAdmin {
 		return errors.New("Редактировать задачу может только владелец проекта или её исполнитель")
 	}
-	if ownerID != requesterID {
+	if ownerID != requesterID && !isAdmin {
 		idUser = currentAssigneeID
 	}
 
@@ -152,7 +152,7 @@ func GetTaskByProjectID(projectID int, stateID, userID, date string) ([]Task, er
 	return tasks, nil
 }
 
-func UpdateTaskState(taskID, requesterID, stateID int) error {
+func UpdateTaskState(taskID, requesterID int, isAdmin bool, stateID int) error {
 	var assigneeID, ownerID int
 	err := db.QueryRow(
 		"SELECT t.id_user, p.id_owner FROM tasks t JOIN project p ON t.id_project = p.id_project WHERE t.id_task = ?", taskID).Scan(&assigneeID, &ownerID)
@@ -162,14 +162,14 @@ func UpdateTaskState(taskID, requesterID, stateID int) error {
 	if err != nil {
 		return err
 	}
-	if ownerID != requesterID && assigneeID != requesterID {
+	if ownerID != requesterID && assigneeID != requesterID && !isAdmin {
 		return errors.New("Менять статус задачи может только владелец проекта или её исполнитель")
 	}
 	_, err = db.Exec("UPDATE tasks SET id_state = ? WHERE id_task = ?", stateID, taskID)
 	return err
 }
 
-func DeleteTask(taskID, requesterID int) error {
+func DeleteTask(taskID, requesterID int, isAdmin bool) error {
 	var assigneeID, ownerID int
 	err := db.QueryRow(
 		"SELECT t.id_user, p.id_owner FROM tasks t JOIN project p ON t.id_project = p.id_project WHERE t.id_task = ?",
@@ -181,7 +181,7 @@ func DeleteTask(taskID, requesterID int) error {
 	if err != nil {
 		return err
 	}
-	if ownerID != requesterID && assigneeID != requesterID {
+	if ownerID != requesterID && assigneeID != requesterID && !isAdmin {
 		return errors.New("Удалить задачу может только владелец проекта или её исполнитель")
 	}
 

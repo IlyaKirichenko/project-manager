@@ -289,3 +289,43 @@ func SeedAdmin() {
 
 	log.Println("Создан администратор по умолчанию: email: admin@mail.com / password: admin")
 }
+
+func AdminUpdateUser(targetUserID int, userName, email, newPassword string) error {
+	var exists int
+	err := db.QueryRow("SELECT COUNT(*) FROM user WHERE email = ? AND id_user != ?", email, targetUserID).Scan(&exists)
+	if err != nil {
+		return err
+	}
+	if exists > 0 {
+		return errors.New("Пользователь с таким email уже существует")
+	}
+
+	var res sql.Result
+	if newPassword != "" {
+		hash, hashErr := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
+		if hashErr != nil {
+			return hashErr
+		}
+		res, err = db.Exec(
+			"UPDATE user SET user_name = ?, email = ?, password = ? WHERE id_user = ?",
+			userName, email, string(hash), targetUserID,
+		)
+	} else {
+		res, err = db.Exec(
+			"UPDATE user SET user_name = ?, email = ? WHERE id_user = ?",
+			userName, email, targetUserID,
+		)
+	}
+	if err != nil {
+		return err
+	}
+
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if affected == 0 {
+		return errors.New("Пользователь не найден")
+	}
+	return nil
+}

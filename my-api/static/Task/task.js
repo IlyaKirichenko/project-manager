@@ -4,6 +4,7 @@ let ownerId = null;
 let currentUserId = null;
 let projectUsers = [];
 let editingTaskId = null;
+let isAdmin = false;
 
 if (!projectId) {
     window.location.href = "/static/Projects/projects.html";
@@ -19,7 +20,12 @@ async function loadUser() {
 
     const user = await response.json();
     currentUserId = user.id_user;
+    isAdmin = user.admin;
     document.getElementById("userName").textContent = user.user_name;
+
+    if (isAdmin) {
+        document.getElementById("adminLink").style.display = "";
+    }
 }
 
 const logoutBtn = document.getElementById("logoutBtn");
@@ -38,7 +44,7 @@ async function loadProjectUsers() {
 
     const users = await response.json();
     projectUsers = users;
-    const isOwner = currentUserId === ownerId;
+    const isOwner = currentUserId === ownerId || isAdmin;
     const select = document.getElementById("taskUser");
     const label = document.querySelector('label[for="taskUser"]');
     const list = document.getElementById("projectUsersList");
@@ -60,7 +66,7 @@ async function loadProjectUsers() {
         filterOpt.value = u.id_user;
         filterOpt.textContent = u.user_name;
         filterUser.append(filterOpt);
-       if (currentUserId === ownerId || u.id_user === currentUserId) {
+       if (isOwner || u.id_user === currentUserId) {
             const option = document.createElement("option");
             option.value = u.id_user;
             option.textContent = u.user_name;
@@ -124,7 +130,7 @@ async function loadTask() {
 
     const tasks = await response.json();
 
-    if (currentUserId === ownerId) {
+    if (currentUserId === ownerId || isAdmin) {
         if (!qs) {
             renderSummary(tasks);
         } else {
@@ -142,7 +148,7 @@ async function loadTask() {
     col2.innerHTML = "";
 
     for (const t of tasks) {
-        const canManage = currentUserId === ownerId || t.id_user === currentUserId;
+        const canManage = currentUserId === ownerId || isAdmin || t.id_user === currentUserId;
         const card = document.createElement("div");
         card.className = "task-item";
         card.draggable = canManage;
@@ -304,8 +310,9 @@ addUserForm.addEventListener("submit", async function (event) {
 });
 
 async function loadProjectTitle() {
-    const response = await fetch("/project");
-
+ 
+    const url = isAdmin ? "/admin/projects" : "/project";
+    const response = await fetch(url);
     if (!response.ok) {
         return;
     }
@@ -324,7 +331,7 @@ async function loadProjectTitle() {
 
 function openEditModal(task) {
     editingTaskId = task.id_task;
-    const isOwner = currentUserId === ownerId;
+    const isOwner = currentUserId === ownerId || isAdmin;
 
     document.getElementById("editTaskName").value = task.name_task;
     document.getElementById("editTaskDesc").value = task.description;
@@ -381,7 +388,7 @@ document.getElementById("editTaskForm").addEventListener("submit", async functio
 
 function renderSummary(tasks) {
     const box = document.getElementById("projectSummary");
-    if (currentUserId !== ownerId) {
+    if (currentUserId !== ownerId && !isAdmin) {
         box.style.display = "none";
         return;
     }
@@ -417,8 +424,8 @@ document.getElementById("resetFiltersBtn").addEventListener("click", function ()
 });
 
 async function init(){
+    await loadUser(); 
     await loadProjectTitle();
-    await loadUser();
     await loadProjectUsers();
     loadTask();
 }

@@ -233,3 +233,27 @@ button:active {
     gap: 8px;
     margin-top: 16px;
 }
+
+.project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.project-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.project-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #27573c;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.project-link:hover {
+    text-decoration: underline;
+}

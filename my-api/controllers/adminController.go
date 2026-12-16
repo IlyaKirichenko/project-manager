@@ -118,3 +118,29 @@ func AdminGetProjectsHandler(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, projects)
 }
+
+func AdminUpdateUserHandler(c *gin.Context) {
+	targetID, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id пользователя"})
+		return
+	}
+
+	var data map[string]string
+	if err := c.ShouldBindJSON(&data); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if data["user_name"] == "" || data["email"] == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Укажите имя пользователя и email"})
+		return
+	}
+
+	if err := models.AdminUpdateUser(targetID, data["user_name"], data["email"], data["password"]); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Данные пользователя обновлены"})
+}

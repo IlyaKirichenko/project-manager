@@ -55,6 +55,7 @@ func main() {
 		admin.POST("/users", controllers.AdminCreateUserHandler)
 		admin.PATCH("/users/:id/block", controllers.AdminSetBlockHandler)
 		admin.PATCH("/users/:id/role", controllers.AdminSetRoleHandler)
+		admin.PUT("/users/:id", controllers.AdminUpdateUserHandler)
 		admin.DELETE("/users/:id", controllers.AdminDeleteUserHandler)
 		admin.GET("/projects", controllers.AdminGetProjectsHandler)
 	}

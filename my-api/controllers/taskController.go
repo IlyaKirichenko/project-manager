@@ -26,8 +26,9 @@ func CreateTaskHandler(c *gin.Context) {
 	}
 
 	userID := c.MustGet("userID").(int)
+	isAdmin := c.MustGet("isAdmin").(bool)
 
-	createNewTask, err := models.CreateTask(userID, newTask.IdProject, newTask.IdUser, newTask.IdState, newTask.NameTask, newTask.Description)
+	createNewTask, err := models.CreateTask(userID, isAdmin, newTask.IdProject, newTask.IdUser, newTask.IdState, newTask.NameTask, newTask.Description)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -59,8 +60,9 @@ func UpdateTaskHandler(c *gin.Context) {
 	}
 
 	userID := c.MustGet("userID").(int)
+	isAdmin := c.MustGet("isAdmin").(bool)
 
-	if err := models.UpdateTask(taskID, userID, task.Id_user, task.Name_task, task.Description); err != nil {
+	if err := models.UpdateTask(taskID, userID, isAdmin, task.Id_user, task.Name_task, task.Description); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -134,8 +136,9 @@ func UpdateTaskStateHandler(c *gin.Context) {
 	}
 
 	userID := c.MustGet("userID").(int)
+	isAdmin := c.MustGet("isAdmin").(bool)
 
-	if err := models.UpdateTaskState(id, userID, task.Id_state); err != nil {
+	if err := models.UpdateTaskState(id, userID, isAdmin, task.Id_state); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -152,8 +155,9 @@ func DeleteTaskHandler(c *gin.Context) {
 	}
 
 	userID := c.MustGet("userID").(int)
+	isAdmin := c.MustGet("isAdmin").(bool)
 
-	if err := models.DeleteTask(id, userID); err != nil {
+	if err := models.DeleteTask(id, userID, isAdmin); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

@@ -51,7 +51,7 @@ func CreateProject(IdOwner int, nameProject, description, deadline string) (Proj
 	return newProject, nil
 }
 
-func UpdateProject(projectID, requesterID int, nameProject, description, deadline string) error {
+func UpdateProject(projectID, requesterID int, isAdmin bool, nameProject, description, deadline string) error {
 	var ownerID int
 	err := db.QueryRow("SELECT id_owner FROM project WHERE id_project = ?", projectID).Scan(&ownerID)
 	if err == sql.ErrNoRows {
@@ -60,8 +60,8 @@ func UpdateProject(projectID, requesterID int, nameProject, description, deadlin
 	if err != nil {
 		return err
 	}
-	if ownerID != requesterID {
-		return errors.New("Редактировать проект может только его владелец")
+	if ownerID != requesterID && !isAdmin {
+		return errors.New("Редактировать проект может только его владелец или администратор")
 	}
 
 	_, err = db.Exec(
@@ -122,7 +122,7 @@ func GetProjectUsers(projectID int) ([]User, error) {
 	return users, nil
 }
 
-func AddUserToProject(projectID, requesterID int, email string) error {
+func AddUserToProject(projectID, requesterID int, isAdmin bool, email string) error {
 	var ownerID int
 	err := db.QueryRow("SELECT id_owner FROM project WHERE id_project = ?", projectID).Scan(&ownerID)
 	if err == sql.ErrNoRows {
@@ -131,8 +131,8 @@ func AddUserToProject(projectID, requesterID int, email string) error {
 	if err != nil {
 		return err
 	}
-	if ownerID != requesterID {
-		return errors.New("Добавлять участников может только владелец проекта")
+	if ownerID != requesterID && !isAdmin {
+		return errors.New("Добавлять участников может только владелец проекта или администратор")
 	}
 
 	var userID int
@@ -157,7 +157,7 @@ func AddUserToProject(projectID, requesterID int, email string) error {
 	return err
 }
 
-func DeleteProject(projectID, userID int) error {
+func DeleteProject(projectID, userID int, isAdmin bool) error {
 	var ownerID int
 	err := db.QueryRow("SELECT id_owner FROM project WHERE id_project = ?", projectID).Scan(&ownerID)
 	if err == sql.ErrNoRows {
@@ -166,8 +166,8 @@ func DeleteProject(projectID, userID int) error {
 	if err != nil {
 		return err
 	}
-	if ownerID != userID {
-		return errors.New("Удалить проект может только его владелец")
+	if ownerID != userID && !isAdmin {
+		return errors.New("Удалить проект может только его владелец или администратор")
 	}
 
 	tx, err := db.Begin()
@@ -189,7 +189,7 @@ func DeleteProject(projectID, userID int) error {
 	return tx.Commit()
 }
 
-func RemoveUserFromProject(projectID, targetUserID, requesterID int) error {
+func RemoveUserFromProject(projectID, targetUserID, requesterID int, isAdmin bool) error {
 	var ownerID int
 	err := db.QueryRow("SELECT id_owner FROM project WHERE id_project = ?", projectID).Scan(&ownerID)
 	if err == sql.ErrNoRows {
@@ -198,8 +198,8 @@ func RemoveUserFromProject(projectID, targetUserID, requesterID int) error {
 	if err != nil {
 		return err
 	}
-	if ownerID != requesterID {
-		return errors.New("Удалять участников может только владелец проекта")
+	if ownerID != requesterID && !isAdmin {
+		return errors.New("Удалять участников может только владелец проекта или администратор")
 	}
 	if targetUserID == ownerID {
 		return errors.New("Нельзя удалить владельца проекта")

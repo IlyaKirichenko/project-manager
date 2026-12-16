@@ -57,8 +57,8 @@ func UpdateProjectHandler(c *gin.Context) {
 	}
 
 	requesterID := c.MustGet("userID").(int)
-
-	if err := models.UpdateProject(projectID, requesterID, project.Name_project, project.Description, project.Deadline); err != nil {
+	isAdmin := c.MustGet("isAdmin").(bool)
+	if err := models.UpdateProject(projectID, requesterID, isAdmin, project.Name_project, project.Description, project.Deadline); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -113,8 +113,8 @@ func AddProjectUserHandler(c *gin.Context) {
 	}
 
 	requesterID := c.MustGet("userID").(int)
-
-	if err := models.AddUserToProject(projectID, requesterID, user.Email); err != nil {
+	isAdmin := c.MustGet("isAdmin").(bool)
+	if err := models.AddUserToProject(projectID, requesterID, isAdmin, user.Email); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -130,8 +130,8 @@ func DeleteProjectHandler(c *gin.Context) {
 	}
 
 	userID := c.MustGet("userID").(int)
-
-	if err := models.DeleteProject(projectID, userID); err != nil {
+	isAdmin := c.MustGet("isAdmin").(bool)
+	if err := models.DeleteProject(projectID, userID, isAdmin); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -153,8 +153,8 @@ func RemoveProjectUserHandler(c *gin.Context) {
 	}
 
 	requesterID := c.MustGet("userID").(int)
-
-	if err := models.RemoveUserFromProject(projectID, targetUserID, requesterID); err != nil {
+	isAdmin := c.MustGet("isAdmin").(bool)
+	if err := models.RemoveUserFromProject(projectID, targetUserID, requesterID, isAdmin); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
