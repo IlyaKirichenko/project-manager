@@ -2,9 +2,9 @@ POST http://localhost:8000/user
 Content-Type: application/json
 
 {
-    "user_name": "Worker",
-    "email": "w@mail.com",
-    "password": "w"
+    "user_name": "admin",
+    "email": "a@mail.com",
+    "password": "1"
 }
 
 ###

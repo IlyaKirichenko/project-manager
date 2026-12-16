@@ -75,6 +75,10 @@ async function loadUser() {
 
     const name = document.getElementById("userName");
     name.textContent = user.user_name;
+
+    if (user.admin) {
+        document.getElementById("adminLink").style.display = "";
+    }
 }
 
 const logoutBtn = document.getElementById("logoutBtn");

@@ -220,3 +220,26 @@ func RemoveUserFromProject(projectID, targetUserID, requesterID int) error {
 
 	return tx.Commit()
 }
+
+func GetAllProjects() ([]Project, error) {
+	projects := []Project{}
+
+	rows, err := db.Query("SELECT p.id_project, p.id_owner, COALESCE(u.user_name, 'Неизвестно'), p.name_project, p.description_project, p.deadline FROM project p LEFT JOIN user u ON p.id_owner = u.id_user ORDER BY p.id_project DESC")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var p Project
+		if err := rows.Scan(&p.Id_project, &p.Id_owner, &p.Owner_name, &p.Name_project, &p.Description, &p.Deadline); err != nil {
+			return nil, err
+		}
+		projects = append(projects, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return projects, nil
+}

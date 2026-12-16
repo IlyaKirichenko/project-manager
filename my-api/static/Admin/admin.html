@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель администратора</title>
+    <link rel="stylesheet" href="/static/Admin/admin.css">
+</head>
+<body>
+    <div class="container">
+        <div class="window">
+            <div class="window-header topbar">
+                <div>
+                    <a class="back-link" href="/static/Projects/projects.html">← К проектам</a>
+                    <span>Панель администратора</span>
+                </div>
+                <div>
+                    <a id="userName" class="back-link" href="/static/Profile/profile.html">...</a>
+                    <button id="logoutBtn" type="button">Выйти</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="layout">
+            <div class="window sidebar">
+                <div class="window-header">Новый пользователь</div>
+                <div class="window-body">
+                    <form id="createUserForm">
+                        <label for="newUserName">Имя пользователя:</label>
+                        <input type="text" id="newUserName" required>
+
+                        <label for="newUserEmail">Электронная почта:</label>
+                        <input type="email" id="newUserEmail" required>
+
+                        <label for="newUserPassword">Пароль:</label>
+                        <input type="password" id="newUserPassword" required>
+
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="newUserAdmin">
+                            Права администратора
+                        </label>
+
+                        <button type="submit" class="btn-submit">Создать</button>
+                        <div id="createUserError" class="error"></div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="main-col">
+                <div class="window">
+                    <div class="window-header">Пользователи</div>
+                    <div class="window-body">
+                        <div id="usersError" class="error"></div>
+                        <div id="usersList">Загрузка...</div>
+                    </div>
+                </div>
+
+                <div class="window">
+                    <div class="window-header">Все проекты системы</div>
+                    <div class="window-body" id="allProjectsList">
+                        Загрузка...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay" style="display: none;">
+        <div class="window modal-box">
+            <div class="window-header">Подтверждение</div>
+            <div class="window-body">
+                <div id="confirmText">Вы уверены?</div>
+                <div class="modal-actions">
+                    <button type="button" id="confirmYes">Да</button>
+                    <button type="button" id="confirmNo">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/Admin/admin.js"></script>
+</body>
+</html>

@@ -30,6 +30,18 @@ func RequireAuth() gin.HandlerFunc {
 			return
 		}
 		c.Set("userID", user.Id_user)
+		c.Set("isAdmin", user.Admin)
+		c.Next()
+	}
+}
+func RequireAdmin() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		val, exists := c.Get("isAdmin")
+		isAdmin, ok := val.(bool)
+		if !exists || !ok || !isAdmin {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Доступ запрещён: требуются права администратора"})
+			return
+		}
 		c.Next()
 	}
 }

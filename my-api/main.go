@@ -14,6 +14,7 @@ func main() {
 	models.InitDB()
 	models.InitSchema()
 	models.SeedStates()
+	models.SeedAdmin()
 
 	router := gin.Default()
 
@@ -45,6 +46,17 @@ func main() {
 		protected.PUT("/tasks/:id", controllers.UpdateTaskHandler)
 		protected.PATCH("/tasks/:id", controllers.UpdateTaskStateHandler)
 		protected.DELETE("/tasks/:id", controllers.DeleteTaskHandler)
+	}
+
+	admin := protected.Group("/admin")
+	admin.Use(middleware.RequireAdmin())
+	{
+		admin.GET("/users", controllers.AdminGetUsersHandler)
+		admin.POST("/users", controllers.AdminCreateUserHandler)
+		admin.PATCH("/users/:id/block", controllers.AdminSetBlockHandler)
+		admin.PATCH("/users/:id/role", controllers.AdminSetRoleHandler)
+		admin.DELETE("/users/:id", controllers.AdminDeleteUserHandler)
+		admin.GET("/projects", controllers.AdminGetProjectsHandler)
 	}
 
 	router.Run(":8000")
