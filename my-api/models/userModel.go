@@ -21,6 +21,15 @@ type User struct {
 
 func CreateUser(userName, email, password string) (User, error) {
 
+	var exists int
+	err := db.QueryRow("SELECT COUNT(*) FROM user WHERE email = ?", email).Scan(&exists)
+	if err != nil {
+		return User{}, err
+	}
+	if exists > 0 {
+		return User{}, errors.New("Пользователь с таким email уже существует")
+	}
+
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 
 	if err != nil {

@@ -26,9 +26,8 @@ func CreateTaskHandler(c *gin.Context) {
 	}
 
 	userID := c.MustGet("userID").(int)
-	isAdmin := c.MustGet("isAdmin").(bool)
 
-	createNewTask, err := models.CreateTask(userID, isAdmin, newTask.IdProject, newTask.IdUser, newTask.IdState, newTask.NameTask, newTask.Description)
+	createNewTask, err := models.CreateTask(userID, newTask.IdProject, newTask.IdUser, newTask.IdState, newTask.NameTask, newTask.Description)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -60,9 +59,8 @@ func UpdateTaskHandler(c *gin.Context) {
 	}
 
 	userID := c.MustGet("userID").(int)
-	isAdmin := c.MustGet("isAdmin").(bool)
 
-	if err := models.UpdateTask(taskID, userID, isAdmin, task.Id_user, task.Name_task, task.Description); err != nil {
+	if err := models.UpdateTask(taskID, userID, task.Id_user, task.Name_task, task.Description); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -71,20 +69,25 @@ func UpdateTaskHandler(c *gin.Context) {
 }
 
 func GetTaskByIDHandler(c *gin.Context) {
-
-	idTask := c.Param("id")
-
-	id, err := strconv.Atoi(idTask)
+	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id"})
 		return
 	}
-	task, err := models.GetTaskByID(id)
+
+	requesterID := c.MustGet("userID").(int)
+	isAdmin := c.MustGet("isAdmin").(bool)
+
+	task, err := models.GetTaskByID(id, requesterID, isAdmin)
 	if err == sql.ErrNoRows {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Задача не найдена"})
 		return
 	}
 	if err != nil {
+		if err.Error() == "Нет доступа к задаче" {
+			c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -92,20 +95,30 @@ func GetTaskByIDHandler(c *gin.Context) {
 }
 
 func GetProjectTaskHandler(c *gin.Context) {
-	idProject := c.Param("id")
-
-	id, err := strconv.Atoi(idProject)
+	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id"})
 		return
 	}
 
+	requesterID := c.MustGet("userID").(int)
+	isAdmin := c.MustGet("isAdmin").(bool)
+
 	stateID := c.Query("state")
 	userID := c.Query("user")
 	date := c.Query("date")
+	search := c.Query("search")
 
-	tasks, err := models.GetTaskByProjectID(id, stateID, userID, date)
+	tasks, err := models.GetTaskByProjectID(id, requesterID, isAdmin, stateID, userID, date, search)
 	if err != nil {
+		if err.Error() == "Проект не найден" {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
+		if err.Error() == "Нет доступа к проекту" {
+			c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -114,17 +127,13 @@ func GetProjectTaskHandler(c *gin.Context) {
 }
 
 func UpdateTaskStateHandler(c *gin.Context) {
-
-	idTask := c.Param("id")
-
-	id, err := strconv.Atoi(idTask)
+	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id"})
 		return
 	}
 
 	var task models.Task
-
 	if err := c.ShouldBindJSON(&task); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -136,29 +145,25 @@ func UpdateTaskStateHandler(c *gin.Context) {
 	}
 
 	userID := c.MustGet("userID").(int)
-	isAdmin := c.MustGet("isAdmin").(bool)
 
-	if err := models.UpdateTaskState(id, userID, isAdmin, task.Id_state); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+	if err := models.UpdateTaskState(id, userID, task.Id_state); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Статус обновлен"})
 }
 
 func DeleteTaskHandler(c *gin.Context) {
-	idTask := c.Param("id")
-
-	id, err := strconv.Atoi(idTask)
+	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Неверный id"})
 		return
 	}
 
 	userID := c.MustGet("userID").(int)
-	isAdmin := c.MustGet("isAdmin").(bool)
 
-	if err := models.DeleteTask(id, userID, isAdmin); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+	if err := models.DeleteTask(id, userID); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Задача удалена"})

@@ -1,9 +1,18 @@
 let currentUserId = null;
 let editingProjectId = null;
+
+function getTodayStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+}
+
 async function loadProjects() {
     const response = await fetch("/project");
 
-    if (!response.ok){
+    if (!response.ok) {
         window.location.href = "/";
         return;
     }
@@ -12,10 +21,11 @@ async function loadProjects() {
 
     const list = document.getElementById("projectsList");
     list.innerHTML = "";
-    if (projects.length === 0){
+    if (projects.length === 0) {
         list.textContent = "Проектов нет";
         return;
     }
+
     for (const p of projects) {
         const isOwner = p.id_owner === currentUserId;
         const card = document.createElement("div");
@@ -65,7 +75,7 @@ async function loadProjects() {
 async function loadUser() {
     const response = await fetch("/me");
 
-    if (!response.ok){
+    if (!response.ok) {
         window.location.href = "/";
         return;
     }
@@ -82,42 +92,39 @@ async function loadUser() {
 }
 
 const logoutBtn = document.getElementById("logoutBtn");
-
 logoutBtn.addEventListener("click", async function () {
-if (!await askConfirm("Выйти из аккаунта?")) return;
+    if (!await askConfirm("Выйти из аккаунта?")) return;
     await fetch("/logout", { method: "POST" });
     window.location.href = "/";
-})
+});
 
 const form = document.getElementById("createProjectForm");
-form.addEventListener ("submit", async function (event) {
-
+form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const nameProject = document.getElementById("nameProject").value;
     const descProject = document.getElementById("descProject").value;
     const deadline = document.getElementById("deadline").value;
 
-    const response = await fetch ("/project", {
+    const response = await fetch("/project", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-            "name_project": nameProject,
-            "description_project": descProject,
-            "deadline": deadline
+            name_project: nameProject,
+            description_project: descProject,
+            deadline: deadline
         })
     });
 
     const prjError = document.getElementById("projectError");
 
-    if (response.ok){
+    if (response.ok) {
         prjError.textContent = "";
         form.reset();
         loadProjects();
-    }
-    else{
+    } else {
         const data = await response.json();
-        prjError.textContent = data.error; 
+        prjError.textContent = data.error;
     }
 });
 
@@ -147,9 +154,19 @@ function askConfirm(text) {
 
 function openEditProjectModal(project) {
     editingProjectId = project.id_project;
+    const today = getTodayStr();
+    const deadlineInput = document.getElementById("editProjectDeadline");
+
     document.getElementById("editProjectName").value = project.name_project;
     document.getElementById("editProjectDesc").value = project.description_project;
-    document.getElementById("editProjectDeadline").value = project.deadline;
+    deadlineInput.value = project.deadline;
+
+    if (project.deadline >= today) {
+        deadlineInput.min = today;
+    } else {
+        deadlineInput.removeAttribute("min");
+    }
+
     document.getElementById("editProjectError").textContent = "";
     document.getElementById("editProjectModal").style.display = "flex";
 }
@@ -186,8 +203,9 @@ document.getElementById("editProjectForm").addEventListener("submit", async func
 });
 
 async function init() {
-     await loadUser();
-     loadProjects();
+    document.getElementById("deadline").min = getTodayStr();
+    await loadUser();
+    loadProjects();
 }
 
 init();

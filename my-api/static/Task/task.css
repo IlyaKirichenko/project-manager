@@ -39,7 +39,11 @@ body {
 }
 
 .user-item {
-    padding: 4px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
     border-bottom: 1px solid #e0d9cb;
 }
 
@@ -50,6 +54,12 @@ body {
 .user-item-email {
     color: #555555;
     font-size: 12px;
+}
+
+.user-workload {
+    color: #444444;
+    font-size: 11px;
+    margin-top: 3px;
 }
 
 .topbar {
@@ -98,11 +108,16 @@ label:first-child {
 }
 
 input, textarea, select {
+    display: block;
     width: 100%;
     padding: 5px 7px;
     background-color: #ffffff;
     border: 1px solid #968f82;
     color: #1c1c1c;
+}
+
+textarea {
+    resize: vertical;
 }
 
 input:focus, textarea:focus, select:focus {
@@ -167,8 +182,16 @@ button:active {
     cursor: grab;
 }
 
+.task-item.readonly-card {
+    cursor: default;
+}
+
 .task-item:active {
     cursor: grabbing;
+}
+
+.task-item.readonly-card:active {
+    cursor: default;
 }
 
 .task-header {
@@ -183,6 +206,10 @@ button:active {
     font-size: 14px;
 }
 
+.task-status-row {
+    margin-bottom: 6px;
+}
+
 .task-meta {
     color: #555555;
     font-size: 12px;
@@ -190,6 +217,54 @@ button:active {
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid #968f82;
+    background-color: #efeadf;
+}
+
+.badge-work {
+    background-color: #fff3cd;
+    border-color: #c29d2c;
+    color: #5c4500;
+}
+
+.badge-done {
+    background-color: #dcebe2;
+    border-color: #3b7a57;
+    color: #1e422e;
+}
+
+.badge-free {
+    background-color: #dcebe2;
+    border-color: #3b7a57;
+    color: #1e422e;
+    margin-left: 4px;
+}
+
+.badge-overloaded {
+    background-color: #f8dddd;
+    border-color: #b00020;
+    color: #b00020;
+    margin-left: 4px;
+}
+
+.deadline-overdue {
+    color: #b00020;
+}
+
+.readonly-bar {
+    background-color: #fff3cd;
+    border: 1px solid #c29d2c;
+    color: #5c4500;
+    padding: 7px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
 }
 
 .error {
@@ -218,14 +293,6 @@ button:active {
     margin-top: 16px;
 }
 
-.user-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 4px 0;
-    border-bottom: 1px solid #e0d9cb;
-}
-
 .task-actions {
     display: flex;
     gap: 4px;
@@ -244,6 +311,7 @@ button:active {
 
 .filter-bar {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     align-items: center;
     margin-bottom: 12px;
@@ -253,5 +321,6 @@ button:active {
 .filter-bar input {
     width: auto;
     flex: 1;
+    min-width: 120px;
     margin: 0;
 }

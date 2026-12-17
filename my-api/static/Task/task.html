@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Задачи проекта</title>
-    <link rel="stylesheet" href="/static/Task/task.css">
+    <link rel="stylesheet" href="/static/Task/task.css?v=2">
 </head>
 <body>
     <div class="container">
@@ -23,7 +23,7 @@
 
         <div class="layout">
             <div class="sidebar">
-                <div class="window">
+                <div class="window" id="createTaskWindow">
                     <div class="window-header">Новая задача</div>
                     <div class="window-body">
                         <form id="createTaskForm">
@@ -65,15 +65,22 @@
 
             <div class="window main-col">
                 <div class="window-header">Доска задач</div>
-                    <div class="window-body">
+                <div class="window-body">
+                    <div id="readOnlyNotice" class="readonly-bar" style="display: none;">
+                        Режим просмотра: администратор не вмешивается в чужие проекты.
+                    </div>
+
                     <div id="projectSummary" class="summary-bar" style="display: none;">
                         <span>Всего: <strong id="sumTotal">0</strong></span>
                         <span>В работе: <strong id="sumWork">0</strong></span>
                         <span>Выполнено: <strong id="sumDone">0</strong></span>
                         <span>Последняя: <strong id="sumLast">нет</strong></span>
+                        <span>Срок проекта: <strong id="sumDeadline">—</strong></span>
                     </div>
 
                     <div class="filter-bar">
+                        <input type="text" id="filterSearch" placeholder="Поиск по задачам...">
+
                         <select id="filterState">
                             <option value="">Все статусы</option>
                             <option value="1">В работе</option>
@@ -88,6 +95,7 @@
 
                         <button type="button" id="resetFiltersBtn">Сбросить</button>
                     </div>
+
                     <div class="kanban-board">
                         <div class="kanban-col" data-state="1">
                             <div class="kanban-col-title">В работе</div>
@@ -102,19 +110,21 @@
             </div>
         </div>
     </div>
+
     <div id="confirmModal" class="modal-overlay" style="display: none;">
-    <div class="window modal-box">
-        <div class="window-header">Подтверждение</div>
-        <div class="window-body">
-            <div id="confirmText">Вы уверены?</div>
-            <div class="modal-actions">
-                <button type="button" id="confirmYes">Да</button>
-                <button type="button" id="confirmNo">Отмена</button>
+        <div class="window modal-box">
+            <div class="window-header">Подтверждение</div>
+            <div class="window-body">
+                <div id="confirmText">Вы уверены?</div>
+                <div class="modal-actions">
+                    <button type="button" id="confirmYes">Да</button>
+                    <button type="button" id="confirmNo">Отмена</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
-<div id="editTaskModal" class="modal-overlay" style="display: none;">
+
+    <div id="editTaskModal" class="modal-overlay" style="display: none;">
         <div class="window modal-box">
             <div class="window-header">Редактировать задачу</div>
             <div class="window-body">
@@ -137,6 +147,7 @@
             </div>
         </div>
     </div>
-    <script src="/static/Task/task.js"></script>
+
+    <script src="/static/Task/task.js?v=2"></script>
 </body>
 </html>

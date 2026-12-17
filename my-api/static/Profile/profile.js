@@ -10,6 +10,10 @@ async function loadProfile() {
     document.getElementById("userRole").textContent = user.admin ? "Администратор" : "Пользователь";
     document.getElementById("profileName").value = user.user_name;
     document.getElementById("profileEmail").value = user.email;
+
+    if (user.admin) {
+        document.getElementById("adminLink").style.display = "";
+    }
 }
 
 document.getElementById("profileForm").addEventListener("submit", async function (event) {
@@ -22,42 +26,9 @@ document.getElementById("profileForm").addEventListener("submit", async function
     const response = await fetch("/me", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-            user_name: userName, 
-            email: email })
-    });
-
-    const data = await response.json();
-    if (response.ok) {
-        msg.className = "msg success";
-        msg.textContent = data.message;
-        document.getElementById("userName").textContent = userName;
-    } else {
-        msg.className = "msg error";
-        msg.textContent = data.error;
-    }
-});
-
-document.getElementById("passwordForm").addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    const oldPassword = document.getElementById("oldPassword").value;
-    const newPassword = document.getElementById("newPassword").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-    const msg = document.getElementById("passwordMsg");
-
-    if (newPassword !== confirmPassword) {
-        msg.className = "msg error";
-        msg.textContent = "Новые пароли не совпадают";
-        return;
-    }
-
-    const response = await fetch("/me/password", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-            old_password: oldPassword,
-            new_password: newPassword
+            user_name: userName,
+            email: email
         })
     });
 
@@ -65,7 +36,7 @@ document.getElementById("passwordForm").addEventListener("submit", async functio
     if (response.ok) {
         msg.className = "msg success";
         msg.textContent = data.message;
-        document.getElementById("passwordForm").reset();
+        document.getElementById("userName").textContent = userName;
     } else {
         msg.className = "msg error";
         msg.textContent = data.error;

@@ -35,16 +35,15 @@ body {
     margin: 100px auto;
 }
 
-.container {
-    width: 820px;
-    margin: 30px auto;
-}
-
 label {
     display: block;
     margin-top: 10px;
     margin-bottom: 4px;
     color: #1c1c1c;
+}
+
+label:first-child {
+    margin-top: 0;
 }
 
 input, textarea, select {
@@ -61,11 +60,15 @@ input:focus, textarea:focus, select:focus {
     background-color: #fffdf5;
 }
 
+.auth-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
 button {
-    display: block;
-    margin: 15px auto 0;
-    margin-top: 25px;
-    padding: 5px 18px;
+    padding: 5px 16px;
     background: linear-gradient(180deg, #fff3b0 0%, #f3d36b 100%);
     border: 1px solid #7a6832;
     border-radius: 3px;
@@ -84,5 +87,38 @@ button:active {
 
 .error {
     color: #b00020;
-    margin-top: 10px;
+    margin-top: 12px;
+    text-align: center;
+}
+
+.success {
+    color: #27573c;
+    margin-top: 12px;
+    text-align: center;
+}
+
+.error:empty,
+.success:empty {
+    margin-top: 0;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-box {
+    width: 340px;
+    margin: 0;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
 }
